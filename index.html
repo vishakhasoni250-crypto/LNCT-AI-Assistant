@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>LNCT AI Chatbot</title>
+
+    <style>
+
+        body{
+            margin:0;
+            font-family:Arial;
+            background:#554250;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            height:100vh;
+        }
+
+        .chat-container{
+            width:420px;
+            height:700px;
+            background:rgb(69, 60, 60);
+            border-radius:20px;
+            overflow:hidden;
+            display:flex;
+            flex-direction:column;
+        }
+
+        .header{
+            background:#aac1ea;
+            color:rgb(26, 25, 25);
+            text-align:center;
+            padding:20px;
+            font-size:24px;
+            font-weight:bold;
+        }
+
+        #chat-box{
+            flex:1;
+            padding:15px;
+            overflow-y:auto;
+            background:#a797a4;
+        }
+
+        .user{
+            background:#f0b0c0;
+            color:rgb(24, 23, 23);
+            padding:12px;
+            margin:10px;
+            border-radius:15px;
+            text-align:right;
+        }
+
+        .bot{
+            background:#d7c3bc;
+            padding:12px;
+            margin:10px;
+            border-radius:15px;
+        }
+
+        .input-area{
+            display:flex;
+            padding:10px;
+            background:rgb(33, 31, 31);
+            border-top:1px solid hsl(0, 98%, 84%);
+        }
+
+        input{
+            flex:1;
+            padding:12px;
+            border-radius:12px;
+            border:1px solid #ecabab;
+            outline:none;
+        }
+
+        button{
+            margin-left:8px;
+            padding:12px;
+            border:none;
+            border-radius:12px;
+            background:#707b92;
+            color:white;
+            cursor:pointer;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+        LNCT AI Assistant 🤖
+    </div>
+
+    <div id="chat-box">
+
+        <div class="bot">
+            Hello 👋 Ask me anything about LNCT Bhopal.
+        </div>
+
+    </div>
+
+    <div class="input-area">
+
+        <input type="text" id="message" placeholder="Ask something...">
+
+        <button onclick="startVoice()">🎤</button>
+
+        <button onclick="sendMessage()">Send</button>
+
+    </div>
+
+</div>
+
+<script>
+
+async function sendMessage(){
+
+    let input = document.getElementById("message");
+
+    let message = input.value;
+
+    if(message.trim() === "") return;
+
+    let chatBox = document.getElementById("chat-box");
+
+    chatBox.innerHTML += `
+        <div class="user">${message}</div>
+    `;
+
+    input.value = "";
+
+    let response = await fetch("/chat",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+            message:message
+        })
+
+    });
+
+    let data = await response.json();
+
+    chatBox.innerHTML += `
+        <div class="bot">${data.reply}</div>
+    `;
+
+    speakText(data.reply);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function startVoice(){
+
+    const recognition = new(window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+    recognition.lang = "en-US";
+
+    recognition.start();
+
+    recognition.onresult = function(event){
+
+        const text = event.results[0][0].transcript;
+
+        document.getElementById("message").value = text;
+
+        sendMessage();
+    };
+}
+
+function speakText(text){
+
+    const speech = new SpeechSynthesisUtterance(text);
+
+    speech.volume = 1;
+
+    speech.rate = 1;
+
+    speech.pitch = 1;
+
+    window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+</body>
+</html>
